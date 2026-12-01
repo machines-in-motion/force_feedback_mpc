@@ -123,6 +123,9 @@ void DAMSoftContact3DAugmentedFwdDynamics::calc(
 
   // If contact NOT active : compute aq = ABA(q,v,tau)
   else {
+    // No contact: the force is constant. Written on every call, so that
+    // nothing is left from an earlier calc with the contact on.
+    d->fout.setZero();
     if (with_armature_) {
       // pinocchio::computeAllTerms(this->get_pinocchio(), d->pinocchio, q, v);
       d->pinocchio.M.diagonal() += armature_;
@@ -387,6 +390,12 @@ void DAMSoftContact3DAugmentedFwdDynamics::calcDiff(
       d->dfdt_df = d->oRf * d->dfdt_df_copy;
     }
   } else {
+    // No contact: the acceleration does not depend on the force, and the
+    // force is constant (see calc).
+    d->aba_df.setZero();
+    d->dfdt_dx.setZero();
+    d->dfdt_du.setZero();
+    d->dfdt_df.setZero();
     // Computing the dynamics derivatives
     if (!with_armature_) {
       // Computing the free forward dynamics with ABA derivatives

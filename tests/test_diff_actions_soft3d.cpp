@@ -737,6 +737,43 @@ void test_wrong_gains_size() {
 
 //----------------------------------------------------------------------------//
 
+// With the contact off, calc and calcDiff give the same force derivatives
+// whatever the data computed before: here a calc and calcDiff with the
+// contact on, against new data.
+void test_inactive_contact_ignores_previous_calc(
+    DAMSoftContact3DTypes::Type action_type,
+    pinocchio::ReferenceFrame ref_type) {
+  DAMSoftContact3DFactory factory;
+  std::shared_ptr<
+      force_feedback_mpc::softcontact::DAMSoftContact3DAugmentedFwdDynamics>
+      model = factory.create(action_type, ref_type);
+  std::shared_ptr<crocoddyl::DifferentialActionDataAbstract> used =
+      model->createData();
+  std::shared_ptr<crocoddyl::DifferentialActionDataAbstract> fresh =
+      model->createData();
+  const Eigen::VectorXd x = model->get_state()->rand();
+  const Eigen::VectorXd f = Eigen::VectorXd::Random(model->get_nc());
+  const Eigen::VectorXd u = Eigen::VectorXd::Random(model->get_nu());
+  model->set_active_contact(true);
+  model->calc(used, x, f, u);
+  model->calcDiff(used, x, f, u);
+  model->set_active_contact(false);
+  for (const auto& data : {used, fresh}) {
+    model->calc(data, x, f, u);
+    model->calcDiff(data, x, f, u);
+  }
+  typedef force_feedback_mpc::softcontact::
+      DADSoftContactAbstractAugmentedFwdDynamics Data;
+  const Data* a = static_cast<const Data*>(used.get());
+  const Data* b = static_cast<const Data*>(fresh.get());
+  BOOST_CHECK(a->fout.isZero(0.));
+  BOOST_CHECK(a->fout == b->fout);
+  BOOST_CHECK(a->aba_df == b->aba_df);
+  BOOST_CHECK(a->dfdt_dx == b->dfdt_dx);
+  BOOST_CHECK(a->dfdt_du == b->dfdt_du);
+  BOOST_CHECK(a->dfdt_df == b->dfdt_df);
+}
+
 void register_action_model_unit_tests(
     DAMSoftContact3DTypes::Type action_type,
     pinocchio::ReferenceFrame ref_type = pinocchio::LOCAL) {
@@ -765,6 +802,8 @@ void register_action_model_unit_tests(
   ts->add(BOOST_TEST_CASE(
       boost::bind(&test_partial_derivatives_against_numdiff_armature,
                   action_type, ref_type)));
+  ts->add(BOOST_TEST_CASE(boost::bind(
+      &test_inactive_contact_ignores_previous_calc, action_type, ref_type)));
   framework::master_test_suite().add(ts);
 }
 
