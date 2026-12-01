@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fix
+
+- Soft contact: with the contact off, the force derivative and its partial
+  derivatives are zero, instead of the values of the data's last calc with
+  the contact on.
+
 ## [1.0.2] - 2026-12-01
+
+### Fix
+
+- Fix DAMSoftContactAbstractAugmentedFwdDynamics gains size checks.
 
 ## [1.0.1] - 2026-04-17
 
