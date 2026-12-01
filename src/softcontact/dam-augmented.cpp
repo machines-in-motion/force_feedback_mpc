@@ -59,7 +59,7 @@ DAMSoftContactAbstractAugmentedFwdDynamics::
   if (Kp.maxCoeff() < double(0.) || Kv.maxCoeff() < double(0.)) {
     throw_pretty("Invalid argument: " << "Kp and Kv must be positive ");
   }
-  if (Kv.size() != nc || Kv.size() != nc) {
+  if (Kp.size() != nc || Kv.size() != nc) {
     throw_pretty("Invalid argument: " << "Kp and Kv must have size " << nc);
   }
   Kp_ = Kp;
