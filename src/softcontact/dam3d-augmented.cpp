@@ -147,6 +147,7 @@ void DAMSoftContact3DAugmentedFwdDynamics::calc(
 
   // hard coded cost not in contact
   if (!active_contact_) {
+    d->fout.setZero();
     if (with_gravity_torque_reg_) {
       d->tau_grav_residual = d->multibody.actuation->tau -
                              pinocchio::computeGeneralizedGravity(
@@ -223,6 +224,7 @@ void DAMSoftContact3DAugmentedFwdDynamics::calc(
   d->cost = d->costs->cost;
   // hard coded cost not in contact
   if (!active_contact_) {
+    d->fout.setZero();
     if (with_gravity_torque_reg_) {
       d->tau_grav_residual = -pinocchio::computeGeneralizedGravity(
           this->get_pinocchio(), d->pinocchio, q);
@@ -387,6 +389,11 @@ void DAMSoftContact3DAugmentedFwdDynamics::calcDiff(
       d->dfdt_df = d->oRf * d->dfdt_df_copy;
     }
   } else {
+    d->aba_df.setZero();
+    d->da_df.setZero();
+    d->dfdt_dx.setZero();
+    d->dfdt_du.setZero();
+    d->dfdt_df.setZero();
     // Computing the dynamics derivatives
     if (!with_armature_) {
       // Computing the free forward dynamics with ABA derivatives
@@ -416,6 +423,8 @@ void DAMSoftContact3DAugmentedFwdDynamics::calcDiff(
   d->Lxx = d->costs->Lxx;
   d->Lxu = d->costs->Lxu;
   d->Luu = d->costs->Luu;
+  d->Lf.setZero();
+  d->Lff.setZero();
 
   // Add hard-coded gravity reg cost partials (no contact)
   if (!active_contact_) {
@@ -549,6 +558,8 @@ void DAMSoftContact3DAugmentedFwdDynamics::calcDiff(
   const std::size_t nv = this->get_state()->get_nv();
   Data* d = static_cast<Data*>(data.get());
   this->get_costs()->calcDiff(d->costs, x);
+  d->Lf.setZero();
+  d->Lff.setZero();
   // Add hard-coded costs partials (in contact)
   if (!active_contact_) {
     if (with_gravity_torque_reg_) {
